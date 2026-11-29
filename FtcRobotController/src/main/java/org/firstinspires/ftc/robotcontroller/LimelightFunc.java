@@ -16,9 +16,14 @@ import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @TeleOp(name = "Limelight Function", group = "Test")
 public class LimelightFunc extends LinearOpMode {
+    //TODO: put here the location of each id on the map
+    private final Map<Integer, double[]> idPos = Map.ofEntries(
+            Map.entry(30, new double[]{0, 0, 0}) //Index 0: X, Index 1: Y, Index 2: Angle
+    );
 
     private Limelight3A limelight;
 
@@ -33,13 +38,13 @@ public class LimelightFunc extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            telemetry.addData("Bot Position", getRobotPos(0, 0, 0));
+            telemetry.addData("Bot Position", getRobotPos());
             telemetry.update();
         }
         limelight.stop();
     }
 
-    public Pose getRobotPos(double aprilPosX, double aprilPosY, double aprilAngle)
+    public Pose getRobotPos()
     {
         LLResult result = limelight.getLatestResult();
 
@@ -47,10 +52,18 @@ public class LimelightFunc extends LinearOpMode {
             // Access fiducial results
             List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
             for (LLResultTypes.FiducialResult fr : fiducialResults) {
+                //Gets the position
+                double[] pos;
+                if(idPos.get(fr.getFiducialId()) == null)
+                    return null;
+                else
+                    pos = idPos.get(fr.getFiducialId());
+
+                //Returns a Pose object
                 return new Pose(
-                        twoDecimals(Math.abs(aprilPosX - result.getTx())), //X position
-                        twoDecimals(Math.abs(aprilPosY - result.getTy())), //Y position
-                        twoDecimals(Math.abs(aprilAngle - result.getTyNC()))); //Angle
+                        twoDecimals(Math.abs(pos[0] - result.getTx())), //X position
+                        twoDecimals(Math.abs(pos[1] - result.getTy())), //Y position
+                        twoDecimals(Math.abs(pos[2] - result.getTyNC()))); //Angle
             }
         }
         return null;
